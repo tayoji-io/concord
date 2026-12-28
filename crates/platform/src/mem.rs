@@ -36,7 +36,7 @@ pub fn process_memory() -> (u64, ProcessMemory) {
         };
         (rss, details)
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(target_vendor = "apple")]
     {
         // SAFETY: A null zone requests all zones. The output contains only integer fields.
         let heap = unsafe {
@@ -82,7 +82,7 @@ pub fn process_memory() -> (u64, ProcessMemory) {
         (resident_memory(), ProcessMemory::default())
     }
     #[cfg(not(any(
-        target_os = "macos",
+        target_vendor = "apple",
         target_os = "linux",
         target_os = "android",
         windows
@@ -122,6 +122,12 @@ pub fn resident_memory() -> u64 {
     }
 }
 
+/// iOS limits an extension by its footprint; its resident size is mostly pages of the system's.
+#[cfg(all(target_vendor = "apple", not(target_os = "macos")))]
+pub fn resident_memory() -> u64 {
+    process_memory_footprint().unwrap_or(0)
+}
+
 #[cfg(windows)]
 fn windows_working_set_bytes() -> Option<u64> {
     use windows_sys::Win32::System::ProcessStatus::{
@@ -146,7 +152,7 @@ pub fn resident_memory() -> u64 {
 #[cfg(not(any(
     target_os = "linux",
     target_os = "android",
-    target_os = "macos",
+    target_vendor = "apple",
     windows
 )))]
 pub fn resident_memory() -> u64 {
