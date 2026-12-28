@@ -62,6 +62,7 @@ impl Core {
 
         let bus = EventBus::with_capacities(options.host.resources.events.unwrap_or_default());
         let platform = Arc::new(platform());
+        let opens_ports = options.host.opens_ports;
         let engine = Engine::new(EngineConfig {
             sink: bus.clone(),
             host: options.host,
@@ -83,10 +84,12 @@ impl Core {
             },
         );
         let server = Arc::new(Server::new(control.clone()));
-        runtime.spawn(concord_controller::serve(
-            control.clone(),
-            CancellationToken::new(),
-        ));
+        if opens_ports {
+            runtime.spawn(concord_controller::serve(
+                control.clone(),
+                CancellationToken::new(),
+            ));
+        }
         drop(entered);
         let hub = Hub::new(runtime.handle().clone(), server);
         let core = Core {

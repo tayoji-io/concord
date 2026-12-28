@@ -51,6 +51,9 @@ impl Engine {
         applied: &Applied,
         runtime: &Arc<concord_tunnel::Runtime>,
     ) {
+        if !self.shared.host.opens_ports {
+            return;
+        }
         let mut server = self.dns_server.lock().await;
         let (address, mark) = (applied.dns_listen.as_str(), applied.dns_listen_mark);
         if let Some(running) = server.as_ref() {
@@ -109,7 +112,7 @@ impl Engine {
     /// Moves the proxy listeners to what `applied` asks for, once the host has asked the core to
     /// run: the ports it drops stop admitting before what it admits is in force on the rest.
     pub(super) async fn hand_over_listeners(&self, applied: &Applied) {
-        if !self.running.load(Ordering::SeqCst) {
+        if !self.running.load(Ordering::SeqCst) || !self.shared.host.opens_ports {
             return;
         }
         let spec = self.listen_spec_of(applied);

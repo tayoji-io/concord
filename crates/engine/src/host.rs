@@ -15,6 +15,10 @@ pub struct HostProfile {
     /// Whether a profile's `mitm` section may run. Where it may not, the section is read and
     /// validated as always and then applied as off.
     pub mitm: bool,
+    /// Whether the ports a config names are opened: its listeners, `dns.listen` and the external
+    /// controller. Off in a core that shares its config with one in another process, whose ports
+    /// they are.
+    pub opens_ports: bool,
     pub resources: ResourceProfile,
 }
 
@@ -127,6 +131,7 @@ impl HostProfile {
             loopback_guard: true,
             can_set_clock: true,
             mitm: true,
+            opens_ports: true,
             resources: ResourceProfile::default(),
         }
     }
@@ -139,6 +144,7 @@ impl HostProfile {
             loopback_guard: false,
             can_set_clock: false,
             mitm: true,
+            opens_ports: true,
             resources: ResourceProfile::default(),
         }
     }
@@ -162,6 +168,7 @@ impl HostProfile {
             loopback_guard: false,
             can_set_clock: false,
             mitm: false,
+            opens_ports: true,
             resources: ResourceProfile {
                 tcp_flows: Some(IOS_TCP_FLOWS),
                 udp_flows: Some(IOS_UDP_FLOWS),

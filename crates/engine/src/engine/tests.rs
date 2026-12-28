@@ -129,6 +129,31 @@ async fn a_host_that_runs_no_mitm_applies_an_enabled_section_as_off() {
     }
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[expect(clippy::disallowed_methods, reason = "a client outside the core")]
+async fn a_host_that_opens_no_ports_leaves_the_configs_to_another_core() {
+    let dns = port_to_bind_later();
+    let config = format!(
+        "dns:\n  enable: true\n  listen: 127.0.0.1:{dns}\n  nameserver:\n    - 127.0.0.1:1\n\
+         rules:\n  - MATCH,DIRECT\n"
+    );
+    for opens_ports in [false, true] {
+        let engine = Engine::new(EngineConfig {
+            host: crate::HostProfile {
+                opens_ports,
+                ..crate::HostProfile::native()
+            },
+            ..quiet_config()
+        });
+        let (engine, mixed, _home) = running_as(engine, &config).await;
+        for port in [mixed, dns] {
+            let reached = TcpStream::connect(("127.0.0.1", port)).await.is_ok();
+            assert_eq!(reached, opens_ports, "port {port}");
+        }
+        engine.shutdown().await;
+    }
+}
+
 #[tokio::test]
 async fn the_loopback_guard_is_on_where_the_host_profile_says() {
     for loopback_guard in [true, false] {

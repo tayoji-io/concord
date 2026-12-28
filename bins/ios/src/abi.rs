@@ -17,11 +17,14 @@ pub struct ConcordIosOptions {
     pub memory_limit: u64,
     /// Bytes below `memory_limit` at which the watchdog triggers.
     pub memory_safety_margin: u64,
+    /// Opens none of the ports a config names, for the app's own core beside the extension's.
+    pub portless: bool,
 }
 
 impl ConcordIosOptions {
     fn resolve(self) -> (HostProfile, NonZeroUsize) {
         let mut host = HostProfile::ios();
+        host.opens_ports = !self.portless;
         if let Some(memory) = &mut host.resources.memory {
             if let Some(limit) = NonZeroU64::new(self.memory_limit) {
                 memory.limit = limit;
@@ -98,7 +101,7 @@ mod tests {
         let (host, workers) = ConcordIosOptions {
             worker_threads: 3,
             memory_limit: 30 << 20,
-            memory_safety_margin: 0,
+            ..Default::default()
         }
         .resolve();
         assert_eq!(workers.get(), 3);
@@ -114,5 +117,12 @@ mod tests {
         .resolve();
         assert_eq!(workers, DEFAULT_WORKERS);
         assert_eq!(host.resources.memory, budget(own.limit.get(), 4 << 20));
+
+        let (host, _) = ConcordIosOptions {
+            portless: true,
+            ..Default::default()
+        }
+        .resolve();
+        assert!(!host.opens_ports);
     }
 }
