@@ -59,12 +59,15 @@ const IO_WRITE: i32 = 2;
 pub const LIBRARY_NAME: &str = "libconcord_tsnet.so";
 #[cfg(target_os = "macos")]
 pub const LIBRARY_NAME: &str = "libconcord_tsnet.dylib";
+#[cfg(target_os = "ios")]
+pub const LIBRARY_NAME: &str = "ConcordTsnet.framework/ConcordTsnet";
 #[cfg(windows)]
 pub const LIBRARY_NAME: &str = "concord_tsnet.dll";
 #[cfg(not(any(
     target_os = "linux",
     target_os = "android",
     target_os = "macos",
+    target_os = "ios",
     windows
 )))]
 pub const LIBRARY_NAME: &str = "libconcord_tsnet.so";
@@ -148,7 +151,15 @@ fn candidates(elevated: bool) -> Vec<PathBuf> {
         out.push(dir.join(LIBRARY_NAME));
         #[cfg(target_os = "macos")]
         out.push(dir.join("../Frameworks").join(LIBRARY_NAME));
+        #[cfg(target_os = "ios")]
+        {
+            out.push(dir.join("Frameworks").join(LIBRARY_NAME));
+            out.push(dir.join("../../Frameworks").join(LIBRARY_NAME));
+            out.push(dir.join("../../../Frameworks").join(LIBRARY_NAME));
+        }
     }
+    #[cfg(target_os = "ios")]
+    out.push(PathBuf::from(format!("@rpath/{LIBRARY_NAME}")));
     // Windows looks a bare name up along PATH too, where anyone may put a DLL of that name.
     #[cfg(not(windows))]
     if !elevated {

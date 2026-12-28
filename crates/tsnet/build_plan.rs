@@ -419,5 +419,5 @@ fn normalize(path: &Path) -> PathBuf {
 /// A release build pins the library it ships beside. Android's is inside the signed package,
 /// where nothing can be swapped beside it.
 pub fn pins(required: bool, os: &str) -> bool {
-    required && os != "android"
+    required && os != "android" && os != "ios"
 }
