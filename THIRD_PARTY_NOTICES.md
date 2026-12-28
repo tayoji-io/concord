@@ -88,9 +88,9 @@ Dependencies that need a note:
   from the changed copy in `plugins/easytier/vendor/`, described in `plugins/easytier/vendor/PATCHES.md`. Its other
   Rust dependencies are under the licences `plugins/easytier/deny.toml` allows; `cargo deny list` in that directory
   prints them.
-- **`assets/ca-certificates.crt`** is embedded into the core as the CA bundle. The file in this repository is empty;
-  CI fills it before building (Concord's `Check` job, and FlClash's build jobs for the copy they check out). If it is
-  filled from Mozilla's root store, that data is MPL-2.0.
+- **`assets/ca-certificates.crt`** is embedded into the core as the CA bundle. It is Mozilla's root store as of
+  2026-09-25, MPL-2.0, in the PEM form of https://curl.se/docs/caextract.html. CI downloads the bundle it pins over it
+  before building (Concord's `Check` job, and FlClash's build jobs for the copy they check out).
 
 ## Vendored crates
 

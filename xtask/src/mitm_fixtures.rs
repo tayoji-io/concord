@@ -17,7 +17,7 @@ use crate::module_marks::{ALLOWED_LINKS, LINK_RULE, MARK_RULE, is_reserved, mark
 use crate::public_tree::tracked;
 
 const SPELLED_OUT: &[&str] = &["xtask/src/mitm_fixtures.rs", "xtask/src/module_marks.rs"];
-/// Tracked empty; a release build downloads Mozilla's bundle, links and all, over it.
+/// Mozilla's bundle, links and all; a release build downloads the one it pins over it.
 const CA_BUNDLE: &str = "assets/ca-certificates.crt";
 const ALLOW_FILE: &str = "xtask/mitm-hosts.txt";
 const LINK_FILE: &str = "xtask/mitm-links.txt";
