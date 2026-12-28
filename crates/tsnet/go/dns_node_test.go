@@ -803,6 +803,34 @@ func TestSetConfigHookPublishesOnlyInstalledConfigs(t *testing.T) {
 	}
 }
 
+func TestAnIOSNodeInstallsItsDNSWithoutTheSystems(t *testing.T) {
+	oscfg, err := dns.NewNoopManager()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bus := eventbus.New()
+	t.Cleanup(bus.Close)
+	dialer := tsdial.NewDialer(netmon.NewStatic())
+	m := dns.NewManager(func(string, ...any) {}, oscfg, health.NewTracker(bus), dialer, nil, nil, "ios", bus)
+	t.Cleanup(func() { m.Down() })
+
+	var installed []dns.Config
+	m.SetConfigHook(func(cfg dns.Config) { installed = append(installed, cfg) })
+	if err := m.Set(dns.Config{
+		AcceptDNS: true,
+		Routes: map[dnsname.FQDN][]*dnstype.Resolver{
+			"tailnet.example.": nil,
+			"corp.example.":    {{Addr: "192.0.2.10"}},
+		},
+		SearchDomains: []dnsname.FQDN{"tailnet.example."},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if len(installed) != 1 || len(installed[0].Routes) != 2 {
+		t.Fatalf("the hook received %+v", installed)
+	}
+}
+
 func TestAPeerGetsAtMost256QueriesInFlightAndTheRestAreRefusedAtOnce(t *testing.T) {
 	const inFlight = 256
 	_, _, manager := startDNSNode(t)

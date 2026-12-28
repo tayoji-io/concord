@@ -380,7 +380,9 @@ func (m *Manager) compileConfig(cfg Config) (rcfg resolver.Config, ocfg OSConfig
 	slices.Sort(rcfg.LocalDomains)
 
 	isWindows := m.goos == "windows"
-	isIOS := m.goos == "ios"
+	// Concord: a node with no OS to configure takes the general path, not the
+	// Tailscale extension's, which needs the system's own resolvers.
+	isIOS := m.goos == "ios" && !isNoopManager(m.os)
 	isSandboxedMac := m.goos == "darwin" && isSandboxedMacOS()
 	supportsSplitDNS := m.os.SupportsSplitDNS()
 	isSandboxedApple := isIOS || isSandboxedMac
